@@ -1,0 +1,89 @@
+# Despliegue de stu-dent en Render (plan gratuito).
+# Las variables con "sync: false" se piden en el panel de Render al crear el servicio:
+# son secretas o dependen de tu cuenta, y no deben ir en el repositorio.
+services:
+  - type: web
+    name: stu-dent
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # --- Aplicación ---
+      - key: APP_NAME
+        value: stu-dent
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # pega el resultado de: php artisan key:generate --show
+        sync: false
+      - key: APP_URL            # p. ej. https://stu-dent.onrender.com
+        sync: false
+      - key: APP_TIMEZONE
+        value: America/Mexico_City
+      - key: APP_LOCALE
+        value: es
+      - key: APP_FALLBACK_LOCALE
+        value: es
+      - key: LOG_CHANNEL
+        value: stderr           # los logs aparecen en el panel de Render
+      - key: LOG_LEVEL
+        value: warning
+
+      # --- Base de datos MySQL externa (p. ej. TiDB Cloud Serverless, gratis) ---
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA  # conexión cifrada con los certificados del sistema
+        value: /etc/ssl/certs/ca-certificates.crt
+
+      # --- Sesiones y caché en la base de datos (el disco gratuito se borra al reiniciar) ---
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: log
+
+      # --- Login con Google ---
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI  # https://TU-APP.onrender.com/auth/google/callback
+        sync: false
+      - key: GOOGLE_ALLOWED_DOMAIN
+        sync: false
+
+      # --- Dr. Molaris (Gemini) ---
+      - key: ASSISTANT_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+
+      # --- Voz (ElevenLabs) ---
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        value: cjVigY5qzO86Huf0OWal
+      - key: ELEVENLABS_MODEL
+        value: eleven_multilingual_v2
