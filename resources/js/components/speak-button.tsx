@@ -29,6 +29,7 @@ export function SpeakButton({ id, text, label, className }: Props) {
         <span className="inline-flex flex-wrap items-center gap-2">
             <button
                 type="button"
+                data-speak-id={id}
                 onClick={onClick}
                 aria-label={label ? `${title}: ${label}` : title}
                 title={title}

@@ -1,10 +1,23 @@
 import { MolarisAvatar } from '@/components/molaris';
 import { SpeakButton } from '@/components/speak-button';
-import { stopSpeaking } from '@/lib/speech';
+import { autoSpeak, stopSpeaking } from '@/lib/speech';
 import { cn } from '@/lib/utils';
 import { type AssistantContext, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarPlus, FileText, Folder, Layers, LoaderCircle, RotateCcw, SendHorizontal, Sparkles, X } from 'lucide-react';
+import {
+    CalendarPlus,
+    FileText,
+    Folder,
+    FolderOpen,
+    HeartPulse,
+    Layers,
+    LoaderCircle,
+    MessageCircleQuestion,
+    RotateCcw,
+    SendHorizontal,
+    Sparkles,
+    X,
+} from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 /* ---------- Tipos ---------- */
@@ -109,11 +122,105 @@ function ContextChip({ context, onRemove }: { context: AssistantContext; onRemov
     );
 }
 
+/* ---------- Presentación al iniciar sesión ---------- */
+
+const CAPABILITIES = [
+    { icon: MessageCircleQuestion, text: 'Resolver tus dudas de la carrera: anatomía, operatoria, endodoncia, farmacología y más.' },
+    { icon: Layers, text: 'Crear flashcards para que repases con repetición espaciada.' },
+    { icon: CalendarPlus, text: 'Agendar tus clases, clínicas y exámenes en el calendario, con recordatorio.' },
+    { icon: FolderOpen, text: 'Leer tus documentos y apuntes para resumirlos o explicártelos.' },
+    { icon: HeartPulse, text: 'Escucharte cuando el estrés te gane y darte ideas para recuperar la calma.' },
+];
+
+function introSpeech(salutation: string) {
+    return (
+        `¡Hola, ${salutation}! Soy el Doctor Molaris, tu asistente virtual en stu-dent. ` +
+        'Puedo resolver tus dudas de la carrera, crear flashcards para que repases, agendar tus clases, clínicas y exámenes, ' +
+        'leer tus documentos para resumirlos, y escucharte cuando te sientas estresado. ' +
+        'Cuando me necesites, búscame en la esquina de la pantalla.'
+    );
+}
+
+function MolarisIntro({ salutation, onChat, onClose }: { salutation: string; onChat: () => void; onClose: () => void }) {
+    // La presentación se escucha sola (solo aquí; en el resto de la app la voz la inicia el usuario).
+    useEffect(() => {
+        const t = setTimeout(() => autoSpeak('molaris-intro', introSpeech(salutation)), 700);
+        return () => clearTimeout(t);
+    }, [salutation]);
+
+    return (
+        <section
+            role="dialog"
+            aria-labelledby="molaris-intro-title"
+            className="bg-card animate-in fade-in slide-in-from-bottom-4 fixed inset-x-4 bottom-40 z-50 max-h-[calc(100dvh-12rem)] overflow-y-auto rounded-2xl border shadow-2xl duration-300 sm:inset-x-auto sm:right-6 sm:bottom-28 sm:w-[380px]"
+        >
+            <header className="from-primary-soft to-tertiary-soft relative flex items-center gap-3 bg-gradient-to-r p-4">
+                <MolarisAvatar className="ring-background size-14 shrink-0 ring-2" />
+                <div className="min-w-0">
+                    <p id="molaris-intro-title" className="text-lg leading-tight font-bold">
+                        ¡Hola, {salutation}! 👋
+                    </p>
+                    <p className="text-muted-foreground text-sm">Soy el Dr. Molaris, tu asistente virtual 🦷</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="text-muted-foreground hover:bg-background/60 hover:text-foreground absolute top-2 right-2 rounded-full p-1.5"
+                    aria-label="Cerrar presentación"
+                >
+                    <X className="size-4" />
+                </button>
+            </header>
+
+            <div className="grid gap-3 p-4">
+                <p className="text-sm">Estoy aquí para acompañarte en la carrera. Esto es lo que puedo hacer por ti:</p>
+                <ul className="grid gap-2.5">
+                    {CAPABILITIES.map(({ icon: Icon, text }) => (
+                        <li key={text} className="flex items-start gap-2.5 text-sm">
+                            <span className="bg-primary-soft text-primary mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg">
+                                <Icon className="size-4" />
+                            </span>
+                            <span className="leading-snug">{text}</span>
+                        </li>
+                    ))}
+                </ul>
+                <p className="text-muted-foreground text-xs">Cuando me necesites, búscame aquí en la esquina. 👇</p>
+
+                <SpeakButton
+                    id="molaris-intro"
+                    text={introSpeech(salutation)}
+                    label="Escuchar mi presentación"
+                    className="text-primary hover:bg-primary-soft w-fit px-2 py-1 text-xs font-semibold"
+                />
+
+                <div className="flex gap-2 pt-1">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="hover:bg-secondary flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition"
+                    >
+                        Ahora no
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onChat}
+                        className="bg-primary text-primary-foreground flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition hover:opacity-90"
+                    >
+                        ¡Platiquemos!
+                    </button>
+                </div>
+            </div>
+        </section>
+    );
+}
+
 /* ---------- Componente ---------- */
 
 export function MolarisAssistant() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, molarisIntro } = usePage<SharedData>().props;
     const [open, setOpen] = useState(false);
+    // Presentación justo después de iniciar sesión (el servidor la marca una sola vez por login).
+    const [showIntro, setShowIntro] = useState(() => !!molarisIntro);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [loaded, setLoaded] = useState(false);
     const [input, setInput] = useState('');
@@ -147,8 +254,9 @@ export function MolarisAssistant() {
         if (!open) stopSpeaking();
     }, [open]);
 
-    // Burbuja de bienvenida la primera vez que se ve el asistente.
+    // Burbuja de bienvenida la primera vez que se ve el asistente (si no está la presentación).
     useEffect(() => {
+        if (showIntro) return;
         try {
             if (!localStorage.getItem('stu-dent:molaris-hint')) {
                 const t = setTimeout(() => setShowHint(true), 1500);
@@ -157,6 +265,7 @@ export function MolarisAssistant() {
         } catch {
             /* ignorar */
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -206,9 +315,29 @@ export function MolarisAssistant() {
         return () => window.removeEventListener('molaris:open', onOpen);
     }, []);
 
+    const markHintSeen = () => {
+        try {
+            localStorage.setItem('stu-dent:molaris-hint', '1');
+        } catch {
+            /* ignorar */
+        }
+    };
+
+    const closeIntro = () => {
+        stopSpeaking();
+        setShowIntro(false);
+        markHintSeen();
+    };
+
+    const startChatFromIntro = () => {
+        closeIntro();
+        setOpen(true);
+    };
+
     const toggle = () => {
         setOpen((o) => !o);
         setShowHint(false);
+        setShowIntro(false);
         try {
             localStorage.setItem('stu-dent:molaris-hint', '1');
         } catch {
@@ -406,9 +535,11 @@ export function MolarisAssistant() {
                 </section>
             )}
 
+            {showIntro && !open && <MolarisIntro salutation={auth.user.salutation} onChat={startChatFromIntro} onClose={closeIntro} />}
+
             {/* Botón flotante. En celular queda arriba de la barra de pestañas. */}
             <div className={cn('fixed right-4 bottom-20 z-40 flex items-end gap-2 md:right-6 md:bottom-6', open && 'max-sm:hidden')}>
-                {showHint && !open && (
+                {showHint && !open && !showIntro && (
                     <button
                         type="button"
                         onClick={toggle}

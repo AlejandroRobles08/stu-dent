@@ -17,6 +17,8 @@ class SpeechController extends Controller
 {
     private const MAX_CHARS = 2500;
 
+    private const SETTINGS_VERSION = 'v2';
+
     public function speak(Request $request): Response
     {
         $data = $request->validate(['text' => ['required', 'string', 'max:10000']]);
@@ -33,7 +35,8 @@ class SpeechController extends Controller
 
         $voice = config('services.elevenlabs.voice_id');
         $model = config('services.elevenlabs.model');
-        $path = 'tts/'.sha1("{$voice}|{$model}|{$text}").'.mp3';
+        // El hash incluye la voz, el modelo y la versión de ajustes: si cambian, se generan audios nuevos.
+        $path = 'tts/'.sha1("{$voice}|{$model}|".self::SETTINGS_VERSION."|{$text}").'.mp3';
         $disk = Storage::disk('local');
 
         if (! $disk->exists($path)) {
@@ -44,10 +47,11 @@ class SpeechController extends Controller
                     ->post("https://api.elevenlabs.io/v1/text-to-speech/{$voice}?output_format=mp3_44100_128", [
                         'text' => $text,
                         'model_id' => $model,
+                        'language_code' => 'es',        // pronunciación en español aunque la voz sea en inglés
                         'voice_settings' => [
-                            'stability' => 0.45,        // algo de variación = suena menos robótico
+                            'stability' => 0.35,        // más variación en la entonación = menos robótico
                             'similarity_boost' => 0.8,
-                            'style' => 0.15,
+                            'style' => 0.3,             // un poco más de expresividad
                             'use_speaker_boost' => true,
                         ],
                     ]);

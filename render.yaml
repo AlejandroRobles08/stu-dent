@@ -84,6 +84,6 @@ services:
       - key: ELEVENLABS_API_KEY
         sync: false
       - key: ELEVENLABS_VOICE_ID
-        value: cjVigY5qzO86Huf0OWal
+        value: nPczCjzI2devNBz1zQrb
       - key: ELEVENLABS_MODEL
         value: eleven_multilingual_v2

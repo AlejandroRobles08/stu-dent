@@ -58,10 +58,10 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
-    // Voz del Dr. Molaris (ElevenLabs). Voz predeterminada: "Eric" (premade, disponible en el plan gratuito), masculina y conversacional.
+    // Voz del Dr. Molaris (ElevenLabs). Voz predeterminada: "Brian" (premade, plan gratuito), masculina, grave y cálida.
     'elevenlabs' => [
         'key' => env('ELEVENLABS_API_KEY'),
-        'voice_id' => env('ELEVENLABS_VOICE_ID', 'cjVigY5qzO86Huf0OWal'),
+        'voice_id' => env('ELEVENLABS_VOICE_ID', 'nPczCjzI2devNBz1zQrb'),
         'model' => env('ELEVENLABS_MODEL', 'eleven_multilingual_v2'),
     ],
 

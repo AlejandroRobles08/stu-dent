@@ -45,6 +45,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // Presentación del Dr. Molaris justo después de iniciar sesión (se consume una sola vez).
+            'molarisIntro' => fn () => $request->user() ? (bool) $request->session()->pull('molaris_intro', false) : false,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],

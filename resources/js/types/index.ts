@@ -29,6 +29,8 @@ export interface SharedData {
     auth: Auth;
     flash: { success: string | null };
     reminders: Reminder[];
+    /** true solo en la primera página después de iniciar sesión. */
+    molarisIntro: boolean;
     [key: string]: unknown;
 }
 
